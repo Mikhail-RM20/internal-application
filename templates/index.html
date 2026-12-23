@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Учет рабочих процессов и приоритеты автоматизации</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+    <div class="max-w-6xl mx-auto p-4 md:p-6">
+        <header class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <h1 class="text-xl font-bold text-slate-900">Трекер процессов и автоматизации</h1>
+                <p class="text-sm text-slate-500">Фиксация рутинных задач и оценка потенциала автоматизации</p>
+            </div>
+            <nav class="flex flex-wrap gap-2">
+                <button onclick="switchTab('employee')" id="tab-employee" class="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white transition">
+                    1. Кабинет сотрудника
+                </button>
+                <button onclick="switchTab('manager')" id="tab-manager" class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                    2. Дашборд руководителя
+                </button>
+                <button onclick="switchTab('ai')" id="tab-ai" class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                    3. ИИ-рекомендации
+                </button>
+            </nav>
+        </header>
+
+        <!-- ВКЛАДКА 1: ФУНКЦИОНАЛ СОТРУДНИКА -->
+        <section id="view-employee" class="space-y-6">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+                <h2 id="form-title" class="text-lg font-semibold mb-4">Добавить повторяющуюся задачу</h2>
+                <form id="task-form" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <input type="hidden" id="task-id">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Имя сотрудника *</label>
+                        <input type="text" id="employee_name" required placeholder="Например: Анна" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Отдел *</label>
+                        <select id="department" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                            <option value="Продажи">Продажи</option>
+                            <option value="Маркетинг">Маркетинг</option>
+                            <option value="Аналитика">Аналитика</option>
+                            <option value="Дизайн">Дизайн</option>
+                            <option value="Склад">Склад</option>
+                            <option value="HR">HR</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Название задачи *</label>
+                        <input type="text" id="title" required placeholder="Например: Сбор статистики продаж" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                    </div>
+                    <div class="md:col-span-3">
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Краткое описание</label>
+                        <input type="text" id="description" placeholder="Что именно делается в рамках задачи" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Время 1 выполнения (мин) *</label>
+                        <input type="number" id="duration_minutes" required min="1" placeholder="60" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Периодичность *</label>
+                        <select id="frequency" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                            <option value="Ежедневно (будни)">Ежедневно (будни)</option>
+                            <option value="Несколько раз в день">Несколько раз в день</option>
+                            <option value="Несколько раз в неделю">Несколько раз в неделю</option>
+                            <option value="Еженедельно">Еженедельно</option>
+                            <option value="По запросу">По запросу</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Выполнений в неделю *</label>
+                        <input type="number" id="times_per_week" required min="1" placeholder="5" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                    </div>
+                    <div class="md:col-span-3 flex gap-2 pt-2">
+                        <button type="submit" id="submit-btn" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg text-sm font-medium transition">
+                            Сохранить задачу
+                        </button>
+                        <button type="button" id="cancel-edit-btn" onclick="resetForm()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2 rounded-lg text-sm font-medium transition">
+                            Отмена
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-4 border-b border-slate-200 flex justify-between items-center">
+                    <h3 class="font-semibold">Зафиксированные задачи</h3>
+                    <span id="employee-count" class="text-xs text-slate-500"></span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                            <tr>
+                                <th class="p-3">Сотрудник</th>
+                                <th class="p-3">Отдел</th>
+                                <th class="p-3">Задача</th>
+                                <th class="p-3">Мин / раз</th>
+                                <th class="p-3">Периодичность</th>
+                                <th class="p-3">Итого / нед</th>
+                                <th class="p-3 text-right">Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employee-tasks-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ВКЛАДКА 2: ДАШБОРД РУКОВОДИТЕЛЯ -->
+        <section id="view-manager" class="hidden space-y-6">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap gap-4 items-end">
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Фильтр по отделу</label>
+                    <select id="filter-department" onchange="loadManagerData()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white min-w-[180px]">
+                        <option value="">Все отделы</option>
+                        <option value="Продажи">Продажи</option>
+                        <option value="Маркетинг">Маркетинг</option>
+                        <option value="Аналитика">Аналитика</option>
+                        <option value="Дизайн">Дизайн</option>
+                        <option value="Склад">Склад</option>
+                        <option value="HR">HR</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Фильтр по сотруднику</label>
+                    <select id="filter-employee" onchange="loadManagerData()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white min-w-[180px]">
+                        <option value="">Все сотрудники</option>
+                    </select>
+                </div>
+                <button onclick="resetFilters()" class="px-3 py-2 text-sm text-slate-600 hover:text-slate-900 underline">
+                    Сбросить фильтры
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+                    <div class="text-xs text-slate-500 uppercase font-medium">Общие затраты в неделю</div>
+                    <div id="kpi-total-time" class="text-2xl font-bold text-blue-600 mt-1">—</div>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+                    <div class="text-xs text-slate-500 uppercase font-medium">Количество процессов</div>
+                    <div id="kpi-total-tasks" class="text-2xl font-bold text-slate-900 mt-1">—</div>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+                    <div class="text-xs text-slate-500 uppercase font-medium">Самый затратный процесс</div>
+                    <div id="kpi-top-task" class="text-base font-bold text-slate-900 mt-1 truncate">—</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+                    <h3 class="font-semibold mb-3">Затраты по отделам</h3>
+                    <div id="stats-departments" class="text-sm"></div>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+                    <h3 class="font-semibold mb-3">Затраты по сотрудникам</h3>
+                    <div id="stats-employees" class="text-sm"></div>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+                    <h3 class="font-semibold mb-3">Топ трудозатратных процессов</h3>
+                    <div id="stats-top-tasks" class="text-sm"></div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-4 border-b border-slate-200">
+                    <h3 class="font-semibold">Общий список процессов (по выборке)</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                            <tr>
+                                <th class="p-3">Задача</th>
+                                <th class="p-3">Сотрудник</th>
+                                <th class="p-3">Отдел</th>
+                                <th class="p-3">Длительность</th>
+                                <th class="p-3">Раз/нед</th>
+                                <th class="p-3">Затраты в неделю</th>
+                            </tr>
+                        </thead>
+                        <tbody id="manager-tasks-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ВКЛАДКА 3: ИИ-РЕКОМЕНДАЦИИ -->
+        <section id="view-ai" class="hidden space-y-6">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div>
+                        <h2 class="text-lg font-semibold">Демонстрационный режим ИИ-аналитики (без платного API)</h2>
+                        <p id="ai-notice" class="text-sm text-slate-500 mt-1"></p>
+                    </div>
+                    <button onclick="loadRecommendations()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition">
+                        Пересчитать рекомендации
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+                <div class="text-xs text-slate-500 uppercase font-medium">Потенциальная экономия времени компании</div>
+                <div id="ai-total-saved" class="text-2xl font-bold text-green-600 mt-1">—</div>
+            </div>
+
+            <div id="ai-recommendations-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+    </div>
+
+    <script>
+        let allTasksCache = [];
+
+        function switchTab(tab) {
+            ['employee', 'manager', 'ai'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`tab-${t}`);
+                btn.className = t === tab
+                    ? 'px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white transition'
+                    : 'px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+            });
+            if (tab === 'employee') loadEmployeeTasks();
+            if (tab === 'manager') loadManagerData();
+            if (tab === 'ai') loadRecommendations();
+        }
+
+        async function loadEmployeeTasks() {
+            const res = await fetch('/api/tasks');
+            const tasks = await res.json();
+            allTasksCache = tasks;
+            document.getElementById('employee-count').textContent = `Всего записей: ${tasks.length}`;
+            document.getElementById('employee-tasks-body').innerHTML = tasks.map(t => `
+                <tr>
+                    <td class="p-3">${t.employee_name}</td>
+                    <td class="p-3">${t.department}</td>
+                    <td class="p-3">
+                        ${t.title}
+                        ${t.description ? `<div class="text-xs text-slate-500">${t.description}</div>` : ''}
+                    </td>
+                    <td class="p-3">${t.duration_minutes} мин</td>
+                    <td class="p-3">${t.frequency} (${t.times_per_week}x)</td>
+                    <td class="p-3">${t.weekly_minutes} мин (${(t.weekly_minutes / 60).toFixed(1)} ч)</td>
+                    <td class="p-3 text-right space-x-2">
+                        <button onclick="editTask(${t.id})" class="text-blue-600 hover:underline">Изменить</button>
+                        <button onclick="deleteTask(${t.id})" class="text-red-600 hover:underline">Удалить</button>
+                    </td>
+                </tr>
+            `).join('');
+            updateEmployeeFilterOptions(tasks);
+        }
+
+        function updateEmployeeFilterOptions(tasks) {
+            const select = document.getElementById('filter-employee');
+            const current = select.value;
+            const names = [...new Set(tasks.map(t => t.employee_name))].sort();
+            select.innerHTML = '<option value="">Все сотрудники</option>' +
+                names.map(n => `<option value="${n}" ${n === current ? 'selected' : ''}>${n}</option>`).join('');
+        }
+
+        document.getElementById('task-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('task-id').value;
+            const payload = {
+                employee_name: document.getElementById('employee_name').value.trim(),
+                department: document.getElementById('department').value,
+                title: document.getElementById('title').value.trim(),
+                description: document.getElementById('description').value.trim() || null,
+                duration_minutes: parseInt(document.getElementById('duration_minutes').value, 10),
+                frequency: document.getElementById('frequency').value,
+                times_per_week: parseInt(document.getElementById('times_per_week').value, 10),
+            };
+            const url = id ? `/api/tasks/${id}` : '/api/tasks';
+            const method = id ? 'PUT' : 'POST';
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+            if (res.ok) {
+                resetForm();
+                await loadEmployeeTasks();
+            }
+        });
+
+        function editTask(id) {
+            const task = allTasksCache.find(t => t.id === id);
+            if (!task) return;
+            document.getElementById('task-id').value = task.id;
+            document.getElementById('employee_name').value = task.employee_name;
+            document.getElementById('department').value = task.department;
+            document.getElementById('title').value = task.title;
+            document.getElementById('description').value = task.description || '';
+            document.getElementById('duration_minutes').value = task.duration_minutes;
+            document.getElementById('frequency').value = task.frequency;
+            document.getElementById('times_per_week').value = task.times_per_week;
+            document.getElementById('form-title').textContent = `Редактирование задачи #${task.id}`;
+            document.getElementById('submit-btn').textContent = 'Обновить запись';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetForm() {
+            document.getElementById('task-form').reset();
+            document.getElementById('task-id').value = '';
+            document.getElementById('form-title').textContent = 'Добавить повторяющуюся задачу';
+            document.getElementById('submit-btn').textContent = 'Сохранить задачу';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+        }
+
+        async function deleteTask(id) {
+            if (!confirm('Удалить эту задачу?')) return;
+            const res = await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
+            if (res.ok) await loadEmployeeTasks();
+        }
+
+        function resetFilters() {
+            document.getElementById('filter-department').value = '';
+            document.getElementById('filter-employee').value = '';
+            loadManagerData();
+        }
+
+        async function loadManagerData() {
+            const dept = document.getElementById('filter-department').value;
+            const emp = document.getElementById('filter-employee').value;
+            const params = new URLSearchParams();
+            if (dept) params.append('department', dept);
+            if (emp) params.append('employee_name', emp);
+            const [tasksRes, statsRes] = await Promise.all([
+                fetch(`/api/tasks?${params.toString()}`),
+                fetch(`/api/stats?${params.toString()}`)
+            ]);
+            const tasks = await tasksRes.json();
+            const stats = await statsRes.json();
+
+            document.getElementById('kpi-total-time').textContent = `${stats.total_weekly_hours} ч (${stats.total_weekly_minutes} мин)`;
+            document.getElementById('kpi-total-tasks').textContent = stats.total_tasks;
+            document.getElementById('kpi-top-task').textContent = stats.top_tasks.length
+                ? `${stats.top_tasks[0].title} (${stats.top_tasks[0].weekly_hours} ч)`
+                : 'Нет данных';
+
+            document.getElementById('stats-departments').innerHTML = stats.by_department.map(d => `
+                <div class="flex justify-between items-center py-1 border-b border-slate-100">
+                    <span>${d.department}</span>
+                    <span class="font-semibold">${d.hours} ч (${d.minutes} м)</span>
+                </div>
+            `).join('') || 'Нет данных';
+
+            document.getElementById('stats-employees').innerHTML = stats.by_employee.map(e => `
+                <div class="flex justify-between items-center py-1 border-b border-slate-100">
+                    <span>${e.employee_name}</span>
+                    <span class="font-semibold">${e.hours} ч (${e.minutes} м)</span>
+                </div>
+            `).join('') || 'Нет данных';
+
+            document.getElementById('stats-top-tasks').innerHTML = stats.top_tasks.map((t, idx) => `
+                <div class="flex justify-between items-start gap-2 py-1 border-b border-slate-100">
+                    <span class="truncate">${idx + 1}. ${t.title}</span>
+                    <span class="font-semibold text-blue-600 shrink-0">${t.weekly_hours} ч</span>
+                </div>
+            `).join('') || 'Нет данных';
+
+            document.getElementById('manager-tasks-body').innerHTML = tasks.map(t => `
+                <tr>
+                    <td class="p-3">${t.title}</td>
+                    <td class="p-3">${t.employee_name}</td>
+                    <td class="p-3">${t.department}</td>
+                    <td class="p-3">${t.duration_minutes} мин</td>
+                    <td class="p-3">${t.times_per_week}</td>
+                    <td class="p-3">${t.weekly_minutes} мин (${(t.weekly_minutes / 60).toFixed(1)} ч)</td>
+                </tr>
+            `).join('');
+        }
+
+        async function loadRecommendations() {
+            const res = await fetch('/api/recommendations');
+            const data = await res.json();
+            document.getElementById('ai-notice').textContent = data.notice;
+            document.getElementById('ai-total-saved').textContent =
+                `~${data.total_saved_hours} ч / неделю (${data.total_saved_minutes} мин)`;
+            document.getElementById('ai-recommendations-list').innerHTML = data.recommendations.map(r => `
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="text-xs text-slate-500">${r.department} • ${r.employee_name}</div>
+                        <div class="text-sm font-semibold text-green-600">-${r.saved_hours_per_week} ч/нед</div>
+                    </div>
+                    <h3 class="font-semibold mb-1">${r.title} <span class="text-xs text-slate-500">(сейчас ${r.current_weekly_minutes} мин/нед)</span></h3>
+                    <p class="text-sm text-slate-600 mb-1"><span class="font-medium">Почему:</span> ${r.reason}</p>
+                    <p class="text-sm text-slate-600 mb-1"><span class="font-medium">Решение:</span> ${r.solution}</p>
+                    <p class="text-xs text-slate-400"><span class="font-medium">Допущение:</span> ${r.assumption}</p>
+                </div>
+            `).join('');
+        }
+
+        loadEmployeeTasks();
+    </script>
+</body>
+</html>
