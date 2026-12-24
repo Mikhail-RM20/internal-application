@@ -44,8 +44,6 @@
 
 ---
 
-## Инструкция по запуску
-
 1. **Клонируйте репозиторий и перейдите в папку проекта:**
    ```bash
    git clone https://github.com/Mikhail-RM20/internal-application.git
@@ -53,23 +51,25 @@
    ```
 
 2. **Создайте и активируйте виртуальное окружение:**
-   ```bash
-   python -m venv .venv
-   # Для Windows:
-   .venv\Scripts\activate
-   # Для Linux / macOS:
-   source .venv/bin/activate
-   ```
+   * **Для Windows:**
+     ```bash
+     python -m venv .venv
+     .venv\Scripts\activate
+     ```
+   * **Для macOS / Linux:**
+     ```bash
+     python3 -m venv .venv
+     source .venv/bin/activate
+     ```
 
 3. **Установите зависимости:**
    ```bash
-   python -m pip install -r requirements.txt
+   pip install -r requirements.txt
    ```
 
 4. **Запустите сервер:**
    ```bash
-   python -m uvicorn main:app --reload --port 8080
-   ```
+   uvicorn main:app --reload --port 8080
 
 5. **Откройте приложение в браузере:**
    Перейдите по адресу http://127.0.0.1:8080  
