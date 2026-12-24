@@ -48,7 +48,7 @@
 
 1. **Клонируйте репозиторий и перейдите в папку проекта:**
    ```bash
-   git clone <ссылка-на-ваш-репозиторий>
+   git clone https://github.com/Mikhail-RM20/internal-application.git
    cd internal-application
    ```
 
